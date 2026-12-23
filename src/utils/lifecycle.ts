@@ -82,3 +82,12 @@ export function supportPhase(
     .find((p) => t >= day(p.startDate, false) && t <= day(p.endDate, true));
   return phase ? { status: 'active', phase } : { status: 'self-support' };
 }
+
+/** `2027-11-30` → `Nov 30, 2027`, as the console writes it (date only, no timezone shift). */
+export function formatPhaseDate(date: string, locale?: string): string {
+  return new Date(day(date, false)).toLocaleDateString(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}

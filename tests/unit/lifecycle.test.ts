@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import {
   clusterCompatibility,
+  formatPhaseDate,
   isOpenShift5OrLater,
   lifecyclePath,
   majorMinor,
@@ -71,4 +72,8 @@ test('cluster versions come from the ManagedCluster label', () => {
   ]);
   assert.deepEqual(v, { a: '5.0.6', b: '4.22.1' });
   assert.deepEqual([...openShift5Clusters(v)], ['a']);
+});
+
+test('phase dates are written like the console, without shifting the day', () => {
+  assert.equal(formatPhaseDate('2027-11-30', 'en-US'), 'Nov 30, 2027');
 });

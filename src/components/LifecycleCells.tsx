@@ -1,7 +1,12 @@
 import { Label } from '@patternfly/react-core';
 import { Timestamp } from '@openshift-console/dynamic-plugin-sdk';
 import { useTranslation } from 'react-i18next';
-import { clusterCompatibility, supportPhase, type PackageLifecycle } from '../utils/lifecycle';
+import {
+  clusterCompatibility,
+  formatPhaseDate,
+  supportPhase,
+  type PackageLifecycle,
+} from '../utils/lifecycle';
 import type { OperatorRow } from '../hooks/useManagedClusterSubscriptions';
 
 type CellProps = { row: OperatorRow; lifecycle: PackageLifecycle | null | undefined };
@@ -41,7 +46,7 @@ export function SupportPhaseCell({ row, lifecycle }: CellProps) {
       <Label color="blue" isCompact>
         {result.phase.name}
       </Label>
-      <div className="pf-v6-u-font-size-sm">{result.phase.endDate}</div>
+      <div className="pf-v6-u-font-size-sm">{formatPhaseDate(result.phase.endDate)}</div>
     </>
   );
 }

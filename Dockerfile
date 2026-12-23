@@ -4,6 +4,8 @@
 FROM --platform=linux/amd64 registry.access.redhat.com/ubi9/nodejs-22:latest AS build
 USER root
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+# The build never runs Cypress: skip its browser download (about 1 GB).
+ENV CYPRESS_INSTALL_BINARY=0
 # Yarn is provided via Corepack (bundled with Node), matching `package.json` → `packageManager: "yarn@4.x"`.
 RUN npm i -g corepack && corepack enable
 
