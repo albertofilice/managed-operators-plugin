@@ -1,0 +1,9 @@
+# Dependencies and outputs are produced inside the image build.
+node_modules
+dist
+.git
+.yarn/cache
+.yarn/install-state.gz
+integration-tests/screenshots
+integration-tests/videos
+*.log
