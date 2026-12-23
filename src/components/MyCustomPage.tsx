@@ -43,6 +43,9 @@ import { csvFilename, downloadCsv } from '../utils/csv';
 import { operatorsCsv } from '../utils/exportCsv';
 import { LAZY_CLUSTER_THRESHOLD, mergeClusterRows } from '../utils/searchRows';
 import { GuardedButton } from './GuardedButton';
+import { CompatibilityCell, LastUpdatedCell, SupportPhaseCell } from './LifecycleCells';
+import { useLifecycle } from '../hooks/useLifecycle';
+import { clusterVersions, openShift5Clusters } from '../utils/clusterVersions';
 import { usePluginPolicyEditableMap } from '../hooks/usePluginPolicyEditableMap';
 import { clearManagedOperatorsGetCache } from '../utils/managedOperatorsGetCache';
 import { OperatorPolicyFormModal } from './OperatorPolicyFormModal';
@@ -83,7 +86,7 @@ async function deletePluginOperatorPolicyIfPresent(
 type ManagedClusterKind = K8sResourceCommon & {
   apiVersion: 'cluster.open-cluster-management.io/v1';
   kind: 'ManagedCluster';
-  metadata?: { name?: string };
+  metadata?: { name?: string; labels?: Record<string, string> };
   status?: { conditions?: Array<{ type: string; status: string }> };
 };
 
@@ -143,6 +146,10 @@ const MyCustomPage: React.FC = () => {
       .map((c) => c.metadata?.name)
       .filter(Boolean) as string[];
   }, [clusters]);
+
+  // Lifecycle columns (compatibility, support phase, last updated) exist on OpenShift 5 clusters.
+  const versions = React.useMemo(() => clusterVersions(clusters), [clusters]);
+  const ocp5 = React.useMemo(() => openShift5Clusters(versions), [versions]);
 
   const [subscriptionListEpoch, setSubscriptionListEpoch] = React.useState(0);
 
@@ -230,6 +237,12 @@ const MyCustomPage: React.FC = () => {
     return reqs;
   }, [detailRows, readOnly]);
   const { can } = useClusterAccess(accessRequests);
+
+  const lifecycleRows = React.useMemo(
+    () => detailRows.filter((r) => ocp5.has(r.clusterKey)),
+    [detailRows, ocp5],
+  );
+  const { lifecycleOf } = useLifecycle(lifecycleRows);
 
   const loaded = clustersLoaded && subsLoaded;
   const loadError = clustersError ?? subsError;
@@ -716,6 +729,13 @@ const MyCustomPage: React.FC = () => {
                                 <Th>{t('installed_col_approval')}</Th>
                                 <Th>{t('installed_col_sub_status')}</Th>
                                 <Th>{t('installed_col_upgrade')}</Th>
+                                {ocp5.has(clusterRows[0]?.clusterKey) && (
+                                  <>
+                                    <Th>{t('lifecycle_col_compatibility')}</Th>
+                                    <Th>{t('lifecycle_col_support_phase')}</Th>
+                                    <Th>{t('lifecycle_col_last_updated')}</Th>
+                                  </>
+                                )}
                                 {!readOnly && (
                                   <Th modifier="nowrap">{t('installed_col_actions')}</Th>
                                 )}
@@ -817,6 +837,23 @@ const MyCustomPage: React.FC = () => {
                                     <Td dataLabel={t('installed_col_upgrade')}>
                                       {r.upgradePending ?? '—'}
                                     </Td>
+                                    {ocp5.has(r.clusterKey) && (
+                                      <>
+                                        <Td dataLabel={t('lifecycle_col_compatibility')}>
+                                          <CompatibilityCell
+                                            row={r}
+                                            lifecycle={lifecycleOf(r)}
+                                            clusterVersion={versions[r.clusterKey]}
+                                          />
+                                        </Td>
+                                        <Td dataLabel={t('lifecycle_col_support_phase')}>
+                                          <SupportPhaseCell row={r} lifecycle={lifecycleOf(r)} />
+                                        </Td>
+                                        <Td dataLabel={t('lifecycle_col_last_updated')}>
+                                          <LastUpdatedCell row={r} />
+                                        </Td>
+                                      </>
+                                    )}
                                     {!readOnly && (
                                       <Td dataLabel={t('installed_col_actions')} modifier="nowrap">
                                         <div

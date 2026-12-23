@@ -275,5 +275,13 @@
   "export_csv": "Export CSV",
   "installed_policy_missing_label": "Policy not found",
   "installed_policy_missing_title": "This subscription still names an OperatorPolicy that does not exist on the cluster (deleted, or its removal behaviour kept the subscription). Nothing governs it any more.",
-  "installed_migration_intro_orphan": "This subscription still names the OperatorPolicy {{policy}}, but that policy no longer exists on the cluster, so nothing governs it. To put it under governance again, add the opt-in label below. Then create a matching OperatorPolicy (the Install operators page opens with the form filled in from this subscription)."
+  "installed_migration_intro_orphan": "This subscription still names the OperatorPolicy {{policy}}, but that policy no longer exists on the cluster, so nothing governs it. To put it under governance again, add the opt-in label below. Then create a matching OperatorPolicy (the Install operators page opens with the form filled in from this subscription).",
+  "lifecycle_col_compatibility": "Cluster compatibility",
+  "lifecycle_col_support_phase": "Support phase",
+  "lifecycle_col_last_updated": "Last updated",
+  "lifecycle_compatible": "Compatible",
+  "lifecycle_incompatible": "Incompatible",
+  "lifecycle_self_support": "Self-support",
+  "overview_lifecycle_title": "Operator lifecycle on OpenShift 5 clusters",
+  "overview_lifecycle_col_cluster": "Cluster"
 }

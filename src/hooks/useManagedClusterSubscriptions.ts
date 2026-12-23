@@ -27,6 +27,8 @@ export type OperatorRow = {
   csvFullName: string;
   installPlanApproval: 'Automatic' | 'Manual' | '—';
   csvPhase: string;
+  /** CSV `status.lastUpdateTime` (absent on Search rows). */
+  csvLastUpdated?: string;
   csvSucceeded: boolean;
   /** OLM `Subscription.status.state` rewritten for clarity (see `formatSubscriptionStateDisplay`). */
   subscriptionStateDisplay: string;
@@ -371,6 +373,7 @@ async function enrichSubscriptionsWithInstallPlans(options: {
       csvFullName: csvName || '—',
       installPlanApproval: approval === 'Automatic' || approval === 'Manual' ? approval : '—',
       csvPhase,
+      csvLastUpdated: csv?.status?.lastUpdateTime,
       csvSucceeded,
       subscriptionStateDisplay,
       upgradePending,

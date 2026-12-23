@@ -6,6 +6,7 @@ export type ClusterServiceVersionKind = K8sResourceCommon & {
   status?: {
     phase?: string;
     reason?: string;
+    lastUpdateTime?: string;
   };
 };
 

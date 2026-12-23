@@ -29,13 +29,15 @@ import { usePluginPolicyEditableMap } from '../hooks/usePluginPolicyEditableMap'
 import { useSearchOperatorRows } from '../hooks/useSearchOperatorRows';
 import { installedOperatorsHref, type OverviewFilter } from '../utils/overviewFilters';
 import { computeVersionAlignment } from '../utils/versionAlignment';
+import { LifecycleCard } from './LifecycleCard';
+import { clusterVersions, openShift5Clusters } from '../utils/clusterVersions';
 import { csvFilename, downloadCsv } from '../utils/csv';
 import { alignmentCsv } from '../utils/exportCsv';
 
 type ManagedClusterKind = K8sResourceCommon & {
   apiVersion: 'cluster.open-cluster-management.io/v1';
   kind: 'ManagedCluster';
-  metadata?: { name?: string };
+  metadata?: { name?: string; labels?: Record<string, string> };
   status?: { conditions?: Array<{ type: string; status: string }> };
 };
 
@@ -198,6 +200,12 @@ export function OperatorsOverviewPage(): React.ReactElement {
       pluginManaged,
     };
   }, [rows, canEditPlugin, isExternalGovernancePolicy]);
+
+  const versions = React.useMemo(() => clusterVersions(clusters), [clusters]);
+  const lifecycleRows = React.useMemo(() => {
+    const ocp5 = openShift5Clusters(versions);
+    return rows.filter((r) => ocp5.has(r.clusterKey));
+  }, [rows, versions]);
 
   const alignment = React.useMemo(() => computeVersionAlignment(rows), [rows]);
   const [showAligned, setShowAligned] = React.useState(false);
@@ -415,6 +423,8 @@ export function OperatorsOverviewPage(): React.ReactElement {
                 )}
               </CardBody>
             </Card>
+
+            <LifecycleCard rows={lifecycleRows} versions={versions} viaSearch={viaSearch} />
 
             <Grid hasGutter>
               <GridItem md={12} lg={6}>
