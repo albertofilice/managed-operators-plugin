@@ -266,6 +266,28 @@ OperatorPolicies created from the plugin are not removed either; delete them if 
 
 Planned and under consideration. Contributions and design discussion are welcome via issues.
 
+### OLM v1 (`ClusterExtension`) support
+
+The plugin only handles **OLM Classic** (`Subscription`, `CSV`, `InstallPlan`) and **OperatorPolicy**. Operators installed with OLM v1 are **not listed**, and the OpenShift 5.0 console does not show them in its Software Catalog or Installed Operators pages either.
+
+**What differs** (OCP 5.0 [OLM v1 docs](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/extend-explore_cluster_extension_capabilities_con), plus a test install of `file-integrity-operator` on a 5.0.6 lab):
+
+- One cluster-scoped `ClusterExtension` per operator. No Subscription, InstallPlan, OperatorGroup or CSV. Installed bundle and version are in `status.install.bundle`; health in the `Installed` / `Progressing` / `*Deprecated` conditions.
+- Installed with the Operator Controller's own cluster-admin service account (`spec.serviceAccount` is deprecated and ignored), so write access to `ClusterExtension` is effectively cluster-admin ([permissions](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/extend-olmv1_cluster_extension_permissions)).
+- No approval step: it updates within the requested channels and version range; major upgrades and rollbacks must be forced ([updates](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/extend-update_and_rollback_cluster_extensions_with_olmv1_con)).
+- ACM Search indexes `ClusterExtension`s with name, cluster and creation time only: no package, version or status.
+- `OperatorPolicy` cannot manage them (its spec only has `subscription`).
+
+**Not every operator can be installed this way** ([supported extensions](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/extend-check_cluster_extension_support_con)): `registry+v1` bundles with the `AllNamespaces` install mode (watching a single namespace is Technology Preview), no dependencies declared in the file-based catalog; webhooks are supported. OLM Classic therefore stays, and the plugin has to handle both.
+
+**To do, in order:**
+
+1. **Show them (read-only).** Rows marked *OLM v1* in Installed Operators and in the Overview (version alignment, lifecycle): package, version, status, deprecation, compatibility and support phase. Find the clusters with Search, then read each extension through the MCE proxy; needs `list clusterextensions` (cluster scope). Lifecycle data works through the same endpoint, but the `ClusterCatalog` name (`openshift-redhat-operators`) must be mapped to the `CatalogSource` name (`redhat-operators`).
+2. **Install and delete.** A second path on the Install page that creates the Namespace and `ClusterExtension` (channels, version range, `upgradeConstraintPolicy`, optional `deploymentConfig`), with Generate YAML. Only offer packages that qualify. On-cluster catalogs cannot be queried per package ([finding operators](https://docs.redhat.com/en/documentation/openshift_container_platform/5.0/extend-olmv1_finding_operators_to_install) uses `opm render`); check whether the hub console's `/api/olm/catalog-items/` or `/api/olm/catalogd/metas/` endpoints can feed the list, and how that works for managed clusters.
+3. **Fleet governance.** Replace the OperatorPolicy workflow for v1: check whether an ACM `Policy` with a `ConfigurationPolicy` enforcing the Namespace and `ClusterExtension` is enough (compliance from its conditions, inform/enforce, placement).
+4. **Updates.** Editing version or channels, forced upgrades and rollbacks; what "upgrade pending" means without InstallPlans (the auto-approve CronJob does not apply).
+5. **Classic to v1.** How, and whether, to move a package from a Subscription to a `ClusterExtension`, and how to avoid the same package managed by both.
+
 ### Other ideas
 
 - **Stronger testing and docs** — Expand **Cypress** coverage for Overview and policy flows; document **RBAC** matrices and proxy requirements for managed clusters.
